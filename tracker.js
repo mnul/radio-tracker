@@ -1,3 +1,4 @@
+// tracker.js
 const http = require('http');
 const https = require('https');
 const fs = require('fs');
@@ -15,17 +16,17 @@ async function connectToStream(streamUrl, streamName) {
 
   activeStreamUrl = streamUrl;
   activeStreamName = streamName.replace(/[^a-zA-Z0-9-_]/g, '_');
-  console.log(`Connecting to: ${streamUrl} as${activeStreamName}`);
+  console.log(`Connecting to: ${streamUrl} as ${activeStreamName}`);
 
-  const filePath = path.join(__dirname, `${activeStreamName}-playlist.txt`);
+  const playlistsDir = path.join(__dirname, 'playlists');
+  if (!fs.existsSync(playlistsDir)) fs.mkdirSync(playlistsDir, { recursive: true });
+
+  const filePath = path.join(playlistsDir, `${activeStreamName}-playlist.txt`);
   if (!fs.existsSync(filePath)) fs.writeFileSync(filePath, '');
 
   try {
     const client = streamUrl.startsWith('https') ? https : http;
-    
-    const options = {
-      headers: { 'Icy-MetaData': '1' }
-    };
+    const options = { headers: { 'Icy-MetaData': '1' } };
 
     currentStreamRequest = client.get(streamUrl, options, (res) => {
       console.log(`HTTP Status: ${res.statusCode}`);
@@ -36,7 +37,6 @@ async function connectToStream(streamUrl, streamName) {
         return;
       }
 
-      // Read the metadata interval from response headers
       const metaint = parseInt(res.headers['icy-metaint'], 10);
       if (!metaint) {
         console.error('Stream does not support ICY metadata or missing icy-metaint header.');
@@ -52,7 +52,6 @@ async function connectToStream(streamUrl, streamName) {
 
         while (buffer.length > 0) {
           if (metadataLength === 0) {
-            // Skimming audio data
             if (buffer.length < bytesUntilMetadata) {
               bytesUntilMetadata -= buffer.length;
               buffer = Buffer.alloc(0);
@@ -60,17 +59,13 @@ async function connectToStream(streamUrl, streamName) {
             } else {
               buffer = buffer.subarray(bytesUntilMetadata);
               bytesUntilMetadata = metaint;
-              
               if (buffer.length === 0) break;
-              
-              // First byte of the metadata block contains the length multiplier (Length = byte * 16)
               metadataLength = buffer[0] * 16;
               buffer = buffer.subarray(1);
             }
           }
 
           if (metadataLength > 0) {
-            // Reading metadata string block
             if (buffer.length < metadataLength) {
               break;
             } else {
@@ -78,7 +73,6 @@ async function connectToStream(streamUrl, streamName) {
               buffer = buffer.subarray(metadataLength);
               metadataLength = 0;
 
-              // Parse track string from the raw buffer text
               const metaString = metaBuffer.toString('utf-8').replace(/\0/g, '');
               const match = metaString.match(/StreamTitle='(.*?)';/);
               if (match && match[1]) {
@@ -92,7 +86,6 @@ async function connectToStream(streamUrl, streamName) {
           }
         }
       });
-
     }).on('error', (err) => {
       console.error('Network stream error:', err.message);
     });
@@ -103,7 +96,7 @@ async function connectToStream(streamUrl, streamName) {
 
 function saveUniqueTrack(trackName, filePath) {
   const content = fs.readFileSync(filePath, 'utf-8');
-  const tracks = content.split('\n').map(t => t.trim()).filter(Boolean);
+  const tracks = content.split(/\r?\n/).map(t => t.trim()).filter(Boolean);
   if (!tracks.includes(trackName)) {
     fs.appendFileSync(filePath, trackName + '\n');
   }

@@ -1,3 +1,4 @@
+// server.js
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -22,7 +23,7 @@ http.createServer((req, res) => {
       res.writeHead(400, { 'Content-Type': 'text/plain' });
       return res.end('No active stream to download.');
     }
-    const filePath = path.join(__dirname, `${name}-playlist.txt`);
+    const filePath = path.join(__dirname, 'playlists', `${name}-playlist.txt`);
     if (!fs.existsSync(filePath)) {
       res.writeHead(404, { 'Content-Type': 'text/plain' });
       return res.end('No tracks captured yet.');
@@ -40,3 +41,4 @@ http.createServer((req, res) => {
     res.end();
   }
 }).listen(8080);
+console.log('Server running on port 8080');

@@ -1,13 +1,15 @@
+// ui.js
 const fs = require('fs');
 const path = require('path');
 
 function getTrackListHTML(activeStreamName) {
   if (!activeStreamName) return '<li>No active stream.</li>';
-  const filePath = path.join(__dirname, `${activeStreamName}-playlist.txt`);
+  const filePath = path.join(__dirname, 'playlists', `${activeStreamName}-playlist.txt`);
   if (!fs.existsSync(filePath)) return '<li>No tracks captured yet.</li>';
   
   const rawList = fs.readFileSync(filePath, 'utf-8');
-  return rawList.split('\n')
+  return rawList.split(/\r?\n/)
+    .map(track => track.trim())
     .filter(Boolean)
     .sort((a, b) => a.localeCompare(b))
     .map(track => `<li>${track}</li>`)
