@@ -1,0 +1,50 @@
+# Generated .gitignore file for: JavaScript, Docker, VSCode, Linux, npm, Composer, Kubernetes, Ansible
+# Created with FOSSA's DevOps Tools
+
+# JavaScript
+# Add JavaScript-specific ignores here
+
+# Docker
+docker-compose.override.yml
+Dockerfile.override
+.dockerignore
+
+# VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Linux
+# Add Linux-specific ignores here
+
+# npm
+# Add npm-specific ignores here
+
+# Composer
+# Add Composer-specific ignores here
+
+# Kubernetes
+# Add Kubernetes-specific ignores here
+
+# Ansible
+# Add Ansible-specific ignores here
+
+# Common
+.DS_Store
+Thumbs.db
+*.log
+*.bak
+*.tmp
+*.swp
+*~
+
+# IDE and editor generated files
+.idea/
+*.sublime-*
+
+# Local environment files
+.env
+.env.local
+.env.*.local
