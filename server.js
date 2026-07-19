@@ -1,4 +1,6 @@
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const tracker = require('./tracker');
 const ui = require('./ui');
 
@@ -14,6 +16,22 @@ http.createServer((req, res) => {
       res.writeHead(303, { 'Location': '/' });
       res.end();
     });
+  } else if (req.url === '/download') {
+    const name = tracker.getActiveName();
+    if (!name) {
+      res.writeHead(400, { 'Content-Type': 'text/plain' });
+      return res.end('No active stream to download.');
+    }
+    const filePath = path.join(__dirname, `${name}-playlist.txt`);
+    if (!fs.existsSync(filePath)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      return res.end('No tracks captured yet.');
+    }
+    res.writeHead(200, {
+      'Content-Type': 'text/plain',
+      'Content-Disposition': `attachment; filename="${name}-playlist.txt"`
+    });
+    fs.createReadStream(filePath).pipe(res);
   } else if (req.url === '/') {
     res.writeHead(200, { 'Content-Type': 'text/html' });
     res.end(ui.renderPage(tracker.getActiveUrl(), tracker.getActiveName()));
