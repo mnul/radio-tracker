@@ -1,6 +1,9 @@
 # Generated .gitignore file for: JavaScript, Docker, VSCode, Linux, npm, Composer, Kubernetes, Ansible
 # Created with FOSSA's DevOps Tools
 
+# custom
+*.txt
+
 # JavaScript
 # Add JavaScript-specific ignores here
 

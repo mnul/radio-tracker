@@ -1,0 +1,7 @@
+{
+  "name": "radio-tracker",
+  "version": "1.0.0",
+  "dependencies": {
+    "@music-metadata/icy": "^0.2.1"
+  }
+}
