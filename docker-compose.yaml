@@ -1,0 +1,9 @@
+services:
+  radio-tracker:
+    build: .
+    container_name: radio-tracker
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+    restart: unless-stopped
