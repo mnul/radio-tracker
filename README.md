@@ -27,7 +27,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./playlists:/app
+      - ./playlists:/app/playlists
     restart: unless-stopped
 ```
 
